@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>時事經濟日報｜歷史期數</title>
+<style>body{font-family:-apple-system,"Noto Sans TC","PingFang TC",sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.6;color:#1a202c;background:#fff}@media(prefers-color-scheme:dark){body{background:#12151a;color:#e6e8eb}a{color:#7fb2ff}}h1{font-size:24px}ul{list-style:none;padding:0}li{padding:12px 0;border-bottom:1px solid #8884}li b{display:block}small{color:#888}</style></head><body>
+<h1>📚 時事經濟日報｜歷史期數</h1><p><a href="./">← 回到最新一期</a></p><ul id="l">載入中…</ul>
+<script>
+fetch('archive.json?_='+Date.now()).then(r=>r.json()).then(j=>{var e=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+document.getElementById('l').innerHTML=(j.issues||[]).map(function(i){return '<li><a href="./?d='+e(i.date)+'"><b>'+e(i.date)+'</b></a>'+e(i.direction)+'</li>'}).join('')||'尚無期數';}).catch(function(){document.getElementById('l').textContent='載入失敗'});
+</script></body></html>
