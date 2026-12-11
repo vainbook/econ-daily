@@ -1,7 +1,13 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>時事經濟日報｜歷史期數</title>
-<style>body{font-family:-apple-system,"Noto Sans TC","PingFang TC",sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.6;color:#1a202c;background:#fff}@media(prefers-color-scheme:dark){body{background:#12151a;color:#e6e8eb}a{color:#7fb2ff}}h1{font-size:24px}ul{list-style:none;padding:0}li{padding:12px 0;border-bottom:1px solid #8884}li b{display:block}small{color:#888}</style></head><body>
-<h1>📚 時事經濟日報｜歷史期數</h1><p><a href="./">← 回到最新一期</a></p><ul id="l">載入中…</ul>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歷史期數｜時事經濟日報・AI 新聞</title>
+<style>body{font-family:-apple-system,"Noto Sans TC","PingFang TC",sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.6;color:#1a202c;background:#fff}@media(prefers-color-scheme:dark){body{background:#12151a;color:#e6e8eb}a{color:#7fb2ff}.tabs a.on{background:#232830}}h1{font-size:24px}ul{list-style:none;padding:0}li{padding:12px 0;border-bottom:1px solid #8884}li b{display:block}.tabs{display:flex;gap:6px;margin:12px 0 4px}.tabs a{flex:1;max-width:200px;text-align:center;text-decoration:none;color:inherit;opacity:.65;font-weight:700;padding:7px 10px;border-radius:10px;border:1px solid #8884}.tabs a.on{opacity:1;background:#eef2f7}</style></head><body>
+<h1>📚 歷史期數</h1>
+<div class="tabs" id="tabs"><a href="?tab=econ" data-t="econ">📈 經濟日報</a><a href="?tab=ai" data-t="ai">🤖 AI 新聞</a></div>
+<p><a id="back" href="./">← 回到最新一期</a></p><ul id="l">載入中…</ul>
 <script>
-fetch('archive.json?_='+Date.now()).then(r=>r.json()).then(j=>{var e=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-document.getElementById('l').innerHTML=(j.issues||[]).map(function(i){return '<li><a href="./?d='+e(i.date)+'"><b>'+e(i.date)+'</b></a>'+e(i.direction)+'</li>'}).join('')||'尚無期數';}).catch(function(){document.getElementById('l').textContent='載入失敗'});
+var TAB=(location.search.match(/[?&]tab=(econ|ai)/)||[])[1]||'econ';
+[].forEach.call(document.querySelectorAll('#tabs a'),function(a){a.classList.toggle('on',a.getAttribute('data-t')===TAB)});
+document.getElementById('back').href='./?tab='+TAB;
+var e=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+fetch((TAB==='ai'?'ai-archive.json':'archive.json')+'?_='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+document.getElementById('l').innerHTML=(j.issues||[]).map(function(i){return '<li><a href="./?tab='+TAB+'&d='+e(i.date)+'"><b>'+e(i.date)+'</b></a>'+e(i.direction)+'</li>'}).join('')||'尚無期數';}).catch(function(){document.getElementById('l').textContent='尚無期數或載入失敗'});
 </script></body></html>

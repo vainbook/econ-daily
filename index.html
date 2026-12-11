@@ -381,10 +381,22 @@ details.srcbox .tbl{border:0;box-shadow:none;border-radius:0;border-top:1px soli
 @media(min-width:760px){.money.m3{display:none}}
 .sgy small{font-size:13px;font-weight:600}
 #top{margin-top:28px;padding-top:0;border-top:0}
+
+/* tabs + view transition */
+@view-transition{navigation:auto}
+.tabs{max-width:960px;margin:0 auto;padding:8px 20px 0;display:flex;gap:6px}
+.tabs a{flex:1;max-width:200px;text-align:center;text-decoration:none;color:var(--muted);font-size:14px;font-weight:700;padding:6px 10px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:0;transition:background .15s,color .15s}
+.tabs a:hover{color:var(--text)}
+.tabs a.on{background:var(--card);color:var(--text);border-color:var(--line)}
+.eyebrow .sub{font-size:13px;color:var(--muted)}
+.pr{position:relative}.pr pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:12px;padding:12px 14px 12px}
+.pr button{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;font-size:12px;padding:3px 9px;cursor:pointer}
+details.fl,details.tcard,details{scroll-margin-top:124px}
+@media(max-width:760px){.tabs{padding:6px 14px 0}.tabs a{max-width:none}}
 </style>
 </head>
 <body>
-<div class="bar"><div class="bar-in"><nav class="nav" id="nav"></nav><button class="tbtn" id="tbtn" title="切換深色／淺色" aria-label="切換深色或淺色">◐</button></div></div>
+<div class="bar"><div class="tabs" id="tabs"><a href="?tab=econ" data-t="econ">📈 經濟日報</a><a href="?tab=ai" data-t="ai">🤖 AI 新聞</a></div><div class="bar-in"><nav class="nav" id="nav"></nav><button class="tbtn" id="tbtn" title="切換深色／淺色" aria-label="切換深色或淺色">◐</button></div></div>
 <div class="wrap" id="app"></div>
 
 <script id="data" type="application/json">null</script>
@@ -393,14 +405,19 @@ details.srcbox .tbl{border:0;box-shadow:none;border-radius:0;border-top:1px soli
 var D = JSON.parse(document.getElementById('data').textContent);
 /* 動態載入：內嵌資料為 null 時，從 data/<日期>.json 讀（?d=YYYY-MM-DD 看舊期，預設最新） */
 var ISSUES = [];
+var TAB = (location.search.match(/[?&]tab=(econ|ai)/)||[])[1] || 'econ';
+var DP = TAB==='ai' ? {idx:'ai-archive.json', dir:'data/ai/'} : {idx:'archive.json', dir:'data/'};
+[].forEach.call(document.querySelectorAll('#tabs a'),function(a){ a.classList.toggle('on', a.getAttribute('data-t')===TAB); });
 if (!D) {
   function getJSON(u){ var x=new XMLHttpRequest(); x.open('GET',u+'?_='+Date.now(),false); x.send(); if(x.status!==200) throw new Error(u+' '+x.status); return JSON.parse(x.responseText); }
   try {
-    var IDX = getJSON('archive.json'); ISSUES = IDX.issues||[];
+    var IDX = getJSON(DP.idx); ISSUES = IDX.issues||[];
     var q = (location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1] || IDX.latest;
-    D = getJSON('data/'+q+'.json');
-  } catch(e) { document.getElementById('app').innerHTML='<p style="padding:40px;text-align:center">載入失敗，請稍後重新整理。</p>'; return; }
+    D = getJSON(DP.dir+q+'.json');
+  } catch(e) { document.getElementById('app').innerHTML='<p style="padding:40px;text-align:center">'+(TAB==='ai'?'AI 新聞還沒有這一期，':'')+'載入失敗，請稍後重新整理。</p>'; return; }
 }
+var LB = D.labels||{};
+var ML = LB.money||'對你的錢', MI = LB.moneyIcon||'🇹🇼', AL = LB.assets||'🏭 受影響', WL = LB.watch||'👀 接下來看', SINK = LB.sink||'你的錢';
 var TYPE = D.type||'econ'; document.documentElement.setAttribute('data-type',TYPE);
 var CAT = {intl:'國際', tw:'台灣', ind:'產業', act:'你的錢', model:'模型', tool:'工具', biz:'產業', policy:'政策'};
 if (TYPE==='ai') CAT.act='你';
@@ -421,7 +438,7 @@ function secHead(key,title){
 function linkLabel(l){ if(!l) return ''; if(l==='causes') return '因果關係'; if(l==='industry') return '產業分析'; if(l==='learn') return '教學'; if(l.indexOf('deep')===0) return '深度分析'; return '詳見'; }
 
 /* ===== 豐富版 v2（type: rich）：分區新聞 + 四段深入解析 ===== */
-var GRP = [['us','🇺🇸','美國','intl'],['cn','🇨🇳','中國','intl'],['eu','🇪🇺','歐洲','intl'],['jp','🇯🇵','日本','intl'],['geo','🌍','地緣政治','intl'],['cb','🏦','各國央行','intl'],['cmd','🛢️','原物料與資產','cmd'],['tw','🇹🇼','台灣','tw'],['ind','🏭','產業','ind']];
+var GRP = D.groups || [['us','🇺🇸','美國','intl'],['cn','🇨🇳','中國','intl'],['eu','🇪🇺','歐洲','intl'],['jp','🇯🇵','日本','intl'],['geo','🌍','地緣政治','intl'],['cb','🏦','各國央行','intl'],['cmd','🛢️','原物料與資產','cmd'],['tw','🇹🇼','台灣','tw'],['ind','🏭','產業','ind']];
 var GM = {}; GRP.forEach(function(g){GM[g[0]]={e:g[1],n:g[2],c:g[3]}});
 function gc(e){return (GM[e.grp]||{c:'intl'}).c}
 function gtag(k){var g=GM[k]||{e:'•',n:k}; return '<span class="gtag">'+g.e+' '+esc(g.n)+'</span>'}
@@ -503,15 +520,15 @@ function topIdx(id){ var t=D.top||[]; for(var i=0;i<t.length;i++) if(t[i].id===i
 function links3(a){return (a||[]).map(function(l){ if(typeof l==='string') l=(D.refs||{})[l]||{t:l,u:'#'}; return '<a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t||('原文・'+(l.s||'')))+'<small>'+(l.t?esc(l.s||''):'')+(l.d?(l.t?'・':'')+esc(l.d):'')+'</small></a>'}).join('')}
 function story3Hero(){
   var H = D.hero||{}, S = D.storylines||[];
-  return '<header class="hero" id="ctx"><div class="eyebrow"><span class="t">'+esc(D.title)+'</span><span class="note">'+esc(D.date)+'</span>'+(D.sample?'<span class="badge">'+esc(D.badge||'樣品')+'</span>':'')+'</div>'
+  return '<header class="hero" id="ctx"><div class="eyebrow"><span class="t">'+esc(D.title)+'</span><span class="note">'+esc(D.date)+'</span>'+(D.subtitle?'<span class="sub">'+esc(D.subtitle)+'</span>':'')+(D.sample?'<span class="badge">'+esc(D.badge||'樣品')+'</span>':'')+'</div>'
     + '<div class="hc st3"><div class="st3h"><span class="lb">🧭 今日脈絡</span><span class="dirl">大方向</span></div><h1>'+themeHtml(H.direction)+'</h1>'
     + '<div class="slines">'+S.map(function(s){return '<div class="sl" style="--c:'+slc(s.id)+'" data-pick="'+esc(s.id)+'"><b><i></i>'+esc(s.name)+'</b><span>'+esc(s.story)+'</span></div>'}).join('')+'</div>'
-    + '<div class="sgw"><div class="sg" id="sg"></div><div class="sgl note"><span><i class="big"></i>今天最重要（點了看解析）</span><span><i class="dot"></i>一則快訊</span><span class="sgr">三條線最後都匯到你的錢</span></div></div>'
-    + (H.money?'<div class="money m3"><em>💡 對你的錢</em><p>'+esc(H.money)+'</p></div>':'')
+    + '<div class="sgw"><div class="sg" id="sg"></div><div class="sgl note"><span><i class="big"></i>今天最重要（點了看解析）</span><span><i class="dot"></i>一則快訊</span><span class="sgr">三條線最後都匯到'+esc(SINK)+'</span></div></div>'
+    + (H.money?'<div class="money m3"><em>💡 '+esc(ML)+'</em><p>'+esc(H.money)+'</p></div>':'')
     + '</div></header>';
 }
 function rich3Html(){
-  var out='', T=D.top||[], F=D.flash||[], M=D.market;
+  var out='', T=D.top||[], F=D.flash||[], M=D.market||D.markets;
   /* ⭐ 重點 */
   out += '<section id="top">'+secHead('top','今天最重要的 '+T.length+' 件')+T.map(function(e,i){
     var c = slc(e.sl);
@@ -522,9 +539,10 @@ function rich3Html(){
     return '<details class="tcard" id="t-'+esc(e.id)+'" style="--c:'+c+'"><summary><span class="tno">'+(i+1)+'</span><div class="tx"><div class="tt"><span class="slchip"><i></i>'+esc(sln(e.sl))+'</span><b>'+esc(e.title)+'</b></div><p class="why"><em>為什麼重要</em>'+esc(e.why)+'</p></div><div class="tf"><b>'+esc(e.figure)+'</b><small>'+esc(e.figure_note)+'</small></div></summary><div class="dbody">'
       + '<p class="bgl"><b>背景</b>'+esc(e.bg)+'</p>'
       + (ch?'<div class="drow"><div class="lb">🔗 因果鏈</div><div class="chain">'+ch+'</div></div>':'')
-      + (as?'<div class="drow"><div class="lb">🏭 受影響</div><div class="ass">'+as+'</div></div>':'')
-      + '<div class="drow you"><div class="lb">🇹🇼 對你的錢</div><p>'+esc(e.money)+'</p></div>'
-      + (wa?'<div class="drow"><div class="lb">👀 接下來看</div><ul class="wl">'+wa+'</ul></div>':'')
+      + (as?'<div class="drow"><div class="lb">'+esc(AL)+'</div><div class="ass">'+as+'</div></div>':'')
+      + '<div class="drow you"><div class="lb">'+esc(MI)+' '+esc(ML)+'</div><p>'+esc(e.money)+'</p></div>'
+      + (e.prompt?'<div class="drow"><div class="lb">📋 可直接複製的提示詞</div><div class="pr"><button type="button" data-copy="1">複製</button><pre>'+esc(e.prompt)+'</pre></div></div>':'')
+      + (wa?'<div class="drow"><div class="lb">'+esc(WL)+'</div><ul class="wl">'+wa+'</ul></div>':'')
       + (rel.length?'<div class="drow"><div class="lb">⚡ 相關快訊</div><div class="rel">'+rel.map(function(f){return '<button type="button" class="relb" data-go="f-'+esc(f.id)+'">'+(GM[f.grp]||{e:''}).e+' '+esc(f.title)+'</button>'}).join('')+'</div></div>':'')
       + '<div class="dsrc src">'+links3(e.src)+'</div></div></details>';
   }).join('')+'</section>';
@@ -578,7 +596,7 @@ function drawStory(){
     var d = 'M'+x0+' '+y+' H'+xe + (wide?' C'+(xe+52)+' '+y+' '+(boxX-44)+' '+midY+' '+(boxX-2)+' '+midY:'');
     var p = el('path',{d:d,'class':'tr',stroke:c}); var len=p.getTotalLength(); p.style.setProperty('--len',len); p.style.animationDelay=(i*0.12)+'s';
     var lab = document.createElement('div'); lab.className='sgn'; lab.style.setProperty('--c',c);
-    lab.innerHTML = '<b>'+esc(s.name)+'</b><small>'+(tops.length?'⭐'+tops.length+'・':'')+fl.length+' 則快訊</small>';
+    lab.innerHTML = '<b>'+esc(s.name)+'</b><small>'+((tops.length&&!fl.length)?'⭐'+tops.length+' 件重點':(tops.length?'⭐'+tops.length+'・':'')+fl.length+' 則快訊')+'</small>';
     lab.style.left = (wide?0:8)+'px'; lab.style.top = (wide?y-18:y-40)+'px'; if(wide) lab.style.width=labelW+'px';
     box.appendChild(lab);
     if (!tops.length && !fl.length) return;
@@ -606,7 +624,7 @@ function drawStory(){
     });
   });
   if (wide){
-    var yb = document.createElement('div'); yb.className='sgy'; yb.style.left=boxX+'px'; yb.style.width=boxW+'px'; yb.innerHTML='<b>💡 對你的錢</b><small>'+esc((D.hero||{}).money||'')+'</small>'; box.appendChild(yb); yb.style.top=Math.max(0,midY-yb.offsetHeight/2)+'px';
+    var yb = document.createElement('div'); yb.className='sgy'; yb.style.left=boxX+'px'; yb.style.width=boxW+'px'; yb.innerHTML='<b>💡 '+esc(ML)+'</b><small>'+esc((D.hero||{}).money||'')+'</small>'; box.appendChild(yb); yb.style.top=Math.max(0,midY-yb.offsetHeight/2)+'px';
   }
 }
 var f3g='all', f3s='all';
@@ -700,7 +718,7 @@ if (D.howto){
     + '</section>';
 }
 })(); else h += (V3 ? rich3Html() : richHtml());
-h += '<footer>'+(ISSUES.length?'<p><a href="archive.html">📚 歷史期數</a></p>':'')+esc(D.disclaimer||'')+(D.sample&&!D.badge?'　‧　範例資料，非真實新聞':'')+'</footer>';
+h += '<footer>'+(ISSUES.length?'<p><a href="archive.html?tab='+TAB+'">📚 歷史期數</a></p>':'')+esc(D.disclaimer||'')+(D.sample&&!D.badge?'　‧　範例資料，非真實新聞':'')+'</footer>';
 document.getElementById('app').innerHTML = h;
 
 /* 導覽 */
@@ -827,6 +845,7 @@ function drawMM(){
 }
 drawMM(); if (V3) drawStory();
 var rt; window.addEventListener('resize',function(){clearTimeout(rt); rt=setTimeout(function(){drawMM(); if(V3) drawStory();},150)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]'); if(!b) return; var pre=b.parentNode.querySelector('pre'); var tx=pre.textContent; var done=function(){b.textContent='已複製'; setTimeout(function(){b.textContent='複製'},1500)}; if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(done,done)} else {var r=document.createRange(); r.selectNodeContents(pre); var s=getSelection(); s.removeAllRanges(); s.addRange(r); try{document.execCommand('copy')}catch(_){} done()} });
 if (V3){ document.addEventListener('click',function(e){ var b=e.target.closest('#f3 button'); if(b){ if(b.hasAttribute('data-g')) f3g=b.getAttribute('data-g'); else f3s=b.getAttribute('data-s'); apply3(); return; } var p=e.target.closest('[data-pick]'); if(p){ f3g='all'; f3s=p.getAttribute('data-pick'); apply3(); document.getElementById('flash').scrollIntoView({behavior:'smooth',block:'start'}); } }); }
 
 /* 主題 */
